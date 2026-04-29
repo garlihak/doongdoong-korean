@@ -22,7 +22,7 @@
         #player1-area { background-color: #e3f2fd; border-right: 6px dashed #90caf9; }
         #player2-area { background-color: #fce4ec; }
         .ui-panel { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 10; }
-        .target-box { background: white; padding: 15px 30px; border-radius: 20px; font-size: 32px; color: #333; box-shadow: 0 6px 12px rgba(0,0,0,0.15); border: 4px solid #ccc; text-align: center; white-space: nowrap; }
+        .target-box { background: white; padding: 15px 30px; border-radius: 20px; font-size: 32px; color: #333; box-shadow: 0 6px 12px rgba(0,0,0,0.15); border: 4px solid #ccc; text-align: center; white-space: nowrap; transition: all 0.2s; }
         #p1-target-box { border-color: #42a5f5; }
         #p2-target-box { border-color: #ec407a; }
         .target-label { font-size: 20px; margin-bottom: 5px; color: #666; }
@@ -40,25 +40,8 @@
         @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-5px); } }
         
         /* 기차 여행 애니메이션 */
-        .train-tour {
-            position: fixed !important;
-            width: 400px !important;
-            height: 100px !important;
-            bottom: 0; left: 0;
-            animation: trainMoveAround 4s linear forwards;
-            background: none !important;
-            border: none !important;
-        }
-        @keyframes trainMoveAround {
-            0% { left: -400px; bottom: 10px; transform: rotate(0deg); }
-            25% { left: calc(100% - 400px); bottom: 10px; transform: rotate(0deg); }
-            35% { left: calc(100% - 150px); bottom: 10px; transform: rotate(-90deg); }
-            50% { left: calc(100% - 150px); bottom: calc(100% - 110px); transform: rotate(-90deg); }
-            60% { left: calc(100% - 150px); bottom: calc(100% - 110px); transform: rotate(-180deg); }
-            75% { left: 0; bottom: calc(100% - 110px); transform: rotate(-180deg); }
-            85% { left: -100px; bottom: calc(100% - 110px); transform: rotate(-270deg); }
-            100% { left: -100px; bottom: 0; transform: rotate(-270deg); }
-        }
+        .train-tour { position: fixed !important; width: 400px !important; height: 100px !important; bottom: 0; left: 0; animation: trainMoveAround 4s linear forwards; background: none !important; border: none !important; }
+        @keyframes trainMoveAround { 0% { left: -400px; bottom: 10px; transform: rotate(0deg); } 25% { left: calc(100% - 400px); bottom: 10px; transform: rotate(0deg); } 35% { left: calc(100% - 150px); bottom: 10px; transform: rotate(-90deg); } 50% { left: calc(100% - 150px); bottom: calc(100% - 110px); transform: rotate(-90deg); } 60% { left: calc(100% - 150px); bottom: calc(100% - 110px); transform: rotate(-180deg); } 75% { left: 0; bottom: calc(100% - 110px); transform: rotate(-180deg); } 85% { left: -100px; bottom: calc(100% - 110px); transform: rotate(-270deg); } 100% { left: -100px; bottom: 0; transform: rotate(-270deg); } }
 
         #sticker-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,0.95); padding: 40px 60px; border-radius: 50px; text-align: center; border: 8px solid #ff9800; box-shadow: 0 20px 50px rgba(0,0,0,0.3); z-index: 1000; flex-direction: column; align-items: center; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
         #sticker-modal.active { display: flex; }
@@ -69,6 +52,10 @@
         .top-btn { position: fixed; background: white; border: 3px solid #ccc; border-radius: 50%; width: 60px; height: 60px; font-size: 30px; cursor: pointer; z-index: 300; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         #home-btn { top: 20px; left: 20px; display: none; }
         #mute-btn { top: 20px; right: 20px; }
+
+        .smoke-bubble { background: #424242 !important; color: transparent !important; border-color: #212121 !important; text-shadow: 0 0 15px rgba(255,255,255,0.7); box-shadow: 0 0 20px rgba(0,0,0,0.8); }
+        .smoke-bubble.hit-1 { background: #757575 !important; color: rgba(255,255,255,0.5) !important; }
+        .smoke-bubble.hit-2 { background: #bdbdbd !important; color: rgba(255,255,255,0.9) !important; }
     </style>
 </head>
 <body>
@@ -131,7 +118,7 @@
     function playChooChoo() { if(!audioCtx || isMuted) return; const now = audioCtx.currentTime; const playHorn = (t) => { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'square'; osc.frequency.value = 350; osc.connect(gain); gain.connect(audioCtx.destination); gain.gain.setValueAtTime(0.1, t); gain.gain.linearRampToValueAtTime(0.1, t + 0.2); gain.gain.linearRampToValueAtTime(0, t + 0.3); osc.start(t); osc.stop(t + 0.3); }; playHorn(now); playHorn(now + 0.4); }
 
     let currentStage = 1, isPlaying = false, animationFrame, trainLength = 0;
-    const BASE_SPEED = 1.5, BUBBLE_COUNT = 5;
+    const BASE_SPEED = 1.2; 
     const players = {
         1: { id: 1, container: document.getElementById('p1-playground'), bubbles: [], el: document.getElementById('p1-target-box'), targetLabel: document.getElementById('p1-target-label'), targetText: document.getElementById('p1-target'), isTurn: false },
         2: { id: 2, container: document.getElementById('p2-playground'), bubbles: [], el: document.getElementById('p2-target-box'), targetLabel: document.getElementById('p2-target-label'), targetText: document.getElementById('p2-target'), isTurn: false }
@@ -149,7 +136,7 @@
         showView('view-game');
         isPlaying = true;
         const centerUi = document.getElementById('center-ui');
-        if (stageNum === 1) { centerUi.innerText = "🚩 모든 단어를 기차에 태우면 출발!"; setupStage1(); }
+        if (stageNum === 1) { centerUi.innerText = "🚩 번갈아가며 잡아보아요!"; setupStage1(); }
         else if (stageNum === 2) { centerUi.innerText = "👀 똑같은 받침(ㄲ) 모두 찾기!"; setupStage2(); }
         else if (stageNum === 3) { centerUi.innerText = "🤝 몸과 마음 단어를 모두 연결하세요!"; setupStage3(); }
         else if (stageNum === 4) { centerUi.innerText = "🦸 겹받침 구출 대작전!"; setupStage4(); }
@@ -179,10 +166,10 @@
     function setTurn(pNum, isActive) { players[pNum].isTurn = isActive; if (isActive) players[pNum].el.classList.add('my-turn'); else players[pNum].el.classList.remove('my-turn'); }
     function getRandomWords(pool, count) { return [...pool].sort(() => 0.5 - Math.random()).slice(0, count); }
 
+    // [수정] 스테이지별 혼잡도 방지를 위해 버블 수를 적절히(4~5개) 조절했습니다.
     function setupStage1() {
-        stageState = { turn: 1, currentWord: null };
-        const p1Words = getRandomWords(wordDB.stage1, BUBBLE_COUNT), p2Words = getRandomWords(wordDB.stage1, BUBBLE_COUNT);
-        const p1Target = p1Words[0].word;
+        stageState = { currentWord: null };
+        const p1Words = getRandomWords(wordDB.stage1, 4), p2Words = getRandomWords(wordDB.stage1, 4);
         stageState.currentWord = p1Words[0];
         players[1].targetLabel.innerText = "지금 잡을 단어!"; players[1].targetText.innerText = p1Words[0].text;
         players[2].targetLabel.innerText = "기다려주세요 ⏳"; players[2].targetText.innerText = "대기 중...";
@@ -191,39 +178,41 @@
     }
 
     function setupStage2() {
-        stageState = { p1Done: false, p2Done: false, targetBatchim: 'ㄲ' };
+        stageState = { targetBatchim: 'ㄲ' };
         players[1].targetLabel.innerText = "찾아라!"; players[1].targetText.innerText = "ㄲ 받침 단어";
         players[2].targetLabel.innerText = "찾아라!"; players[2].targetText.innerText = "ㄲ 받침 단어";
-        setTurn(1, true); setTurn(2, true);
-        const correct = wordDB.stage2.filter(w => w.batchim === 'ㄲ'), wrong = wordDB.stage1;
-        spawnBubbles(1, getRandomWords(correct, 2).concat(getRandomWords(wrong, 3)));
+        setTurn(1, true); setTurn(2, true); // 서로 락을 걸지 않고 자유롭게 클릭
+        const correct = wordDB.stage2.filter(w => w.batchim === 'ㄲ');
+        const wrong = wordDB.stage1;
+        spawnBubbles(1, getRandomWords(correct, 2).concat(getRandomWords(wrong, 3))); // 정답2개 오답3개 (총5개)
         spawnBubbles(2, getRandomWords(correct, 2).concat(getRandomWords(wrong, 3)));
     }
 
     function setupStage3() {
-        stageState = { p1Done: false, p2Done: false };
+        stageState = {};
         players[1].targetLabel.innerText = "몸 단어 찾기!"; players[1].targetText.innerText = "파랑은 행동!";
         players[2].targetLabel.innerText = "마음 단어 찾기!"; players[2].targetText.innerText = "분홍은 느낌!";
         setTurn(1, true); setTurn(2, true);
         const body = wordDB.stage3.filter(w => w.type === '몸'), mind = wordDB.stage3.filter(w => w.type === '마음');
-        spawnBubbles(1, getRandomWords(body, 3).concat(getRandomWords(mind, 2)));
-        spawnBubbles(2, getRandomWords(mind, 3).concat(getRandomWords(body, 2)));
+        spawnBubbles(1, getRandomWords(body, 3).concat(getRandomWords(mind, 2))); // P1은 몸(3) + 마음(2)
+        spawnBubbles(2, getRandomWords(mind, 3).concat(getRandomWords(body, 2))); // P2는 마음(3) + 몸(2)
     }
 
     function setupStage4() {
-        stageState = { p1Done: false, p2Done: false, currentTarget: null };
+        stageState = { currentTarget: null };
         const target = wordDB.stage4[Math.floor(Math.random() * wordDB.stage4.length)];
         stageState.currentTarget = target;
-        players[1].targetLabel.innerText = "구출하라!"; players[1].targetText.innerText = target.text;
-        players[2].targetLabel.innerText = "구출하라!"; players[2].targetText.innerText = target.text;
+        players[1].targetLabel.innerText = "구출하라! (3번 터치)"; players[1].targetText.innerText = target.text;
+        players[2].targetLabel.innerText = "구출하라! (3번 터치)"; players[2].targetText.innerText = target.text;
         setTurn(1, true); setTurn(2, true);
-        spawnBubbles(1, [target].concat(getRandomWords(wordDB.stage1, 4)), true);
-        spawnBubbles(2, [target].concat(getRandomWords(wordDB.stage1, 4)), true);
+        spawnBubbles(1, [target].concat(getRandomWords(wordDB.stage1, 3)), true);
+        spawnBubbles(2, [target].concat(getRandomWords(wordDB.stage1, 3)), true);
     }
 
     function checkAnswer(pNum, bubble) {
         if (!isPlaying || !players[pNum].isTurn) return;
         const w = bubble.word; let isCorrect = false;
+        
         if (currentStage === 1) { if (w.text === stageState.currentWord.text) isCorrect = true; }
         else if (currentStage === 2) { if (w.batchim === stageState.targetBatchim) isCorrect = true; }
         else if (currentStage === 3) { if (pNum === 1 && w.type === '몸') isCorrect = true; if (pNum === 2 && w.type === '마음') isCorrect = true; }
@@ -232,50 +221,72 @@
         if (isCorrect) {
             speakWord(w.text);
             if (currentStage === 4 && --bubble.hp > 0) { bubble.el.classList.add(`hit-${3-bubble.hp}`); playDingDongDang(); return; }
-            playDingDongDang(); showEffect(bubble.el, "✨"); bubble.el.remove();
+            
+            playDingDongDang(); 
+            showEffect(bubble.el, "✨"); 
+            bubble.el.remove(); // DOM에서 즉시 제거
             addTrainCar(w);
 
+            // [수정] 턴 넘기기 로직 (1스테이지만 릴레이, 나머지는 자유)
             if (currentStage === 1) {
                 if (pNum === 1) {
                     setTurn(1, false); setTurn(2, true); players[1].targetText.innerText = "대기 중...";
                     const p2Alive = players[2].bubbles.filter(b => b.el.parentNode);
-                    if (p2Alive.length) { stageState.currentWord = p2Alive[0].word; players[2].targetText.innerText = stageState.currentWord.text; }
-                    else checkStageCompletion();
+                    if (p2Alive.length > 0) { stageState.currentWord = p2Alive[Math.floor(Math.random() * p2Alive.length)].word; players[2].targetText.innerText = stageState.currentWord.text; }
                 } else {
                     setTurn(1, true); setTurn(2, false); players[2].targetText.innerText = "대기 중...";
                     const p1Alive = players[1].bubbles.filter(b => b.el.parentNode);
-                    if (p1Alive.length) { stageState.currentWord = p1Alive[0].word; players[1].targetText.innerText = stageState.currentWord.text; }
-                    else checkStageCompletion();
-                }
-            } else {
-                if (pNum === 1) stageState.p1Done = true; else stageState.p2Done = true;
-                if (stageState.p1Done && stageState.p2Done) {
-                    const p1Remaining = players[1].bubbles.filter(b => b.el.parentNode && (currentStage === 2 ? b.word.batchim==='ㄲ' : (pNum===1?b.word.type==='몸':b.word.type==='마음')));
-                    const p2Remaining = players[2].bubbles.filter(b => b.el.parentNode && (currentStage === 2 ? b.word.batchim==='ㄲ' : (pNum===2?b.word.type==='마음':b.word.type==='몸')));
-                    if (p1Remaining.length === 0 && p2Remaining.length === 0) checkStageCompletion();
-                    else { stageState.p1Done = false; stageState.p2Done = false; setTurn(1, true); setTurn(2, true); players[1].targetText.innerText = currentStage===2?"ㄲ 받침 단어":"몸 단어 찾기"; players[2].targetText.innerText = currentStage===2?"ㄲ 받침 단어":"마음 단어 찾기"; }
+                    if (p1Alive.length > 0) { stageState.currentWord = p1Alive[Math.floor(Math.random() * p1Alive.length)].word; players[1].targetText.innerText = stageState.currentWord.text; }
                 }
             }
-        } else { players[pNum].el.classList.add('shake'); setTimeout(() => players[pNum].el.classList.remove('shake'), 300); }
+            
+            // 공통 판별 처리 (정답을 맞힐 때마다 무조건 클리어 검사)
+            checkStageCompletion();
+
+        } else { 
+            players[pNum].el.classList.add('shake'); setTimeout(() => players[pNum].el.classList.remove('shake'), 300); 
+        }
     }
 
+    // [핵심 수정] 무조건 화면에 '목표'가 하나도 남지 않았을 때 클리어하는 판별 로직
     function checkStageCompletion() {
-        const allP1 = players[1].bubbles.filter(b => b.el.parentNode);
-        const allP2 = players[2].bubbles.filter(b => b.el.parentNode);
-        
-        // 스테이지 1, 2, 3은 모든 정답 단어를 다 찾았을 때 (또는 화면이 비었을 때) 완료
-        if (allP1.length === 0 && allP2.length === 0) {
-            startTrainTour();
+        if (!isPlaying) return;
+        const p1Alive = players[1].bubbles.filter(b => b.el.parentNode);
+        const p2Alive = players[2].bubbles.filter(b => b.el.parentNode);
+        let isClear = false;
+
+        if (currentStage === 1) {
+            if (p1Alive.length === 0 && p2Alive.length === 0) isClear = true;
+        } else if (currentStage === 2) {
+            const hasTarget1 = p1Alive.some(b => b.word.batchim === stageState.targetBatchim);
+            const hasTarget2 = p2Alive.some(b => b.word.batchim === stageState.targetBatchim);
+            if (!hasTarget1 && !hasTarget2) isClear = true;
+        } else if (currentStage === 3) {
+            const hasBody = p1Alive.some(b => b.word.type === '몸');
+            const hasMind = p2Alive.some(b => b.word.type === '마음');
+            if (!hasBody && !hasMind) isClear = true;
+        } else if (currentStage === 4) {
+            const hasTarget1 = p1Alive.some(b => b.word.text === stageState.currentTarget.text);
+            const hasTarget2 = p2Alive.some(b => b.word.text === stageState.currentTarget.text);
+            if (!hasTarget1 && !hasTarget2) isClear = true;
+        }
+
+        if (isClear) {
+            isPlaying = false; // 중복 호출 방지
+            setTurn(1, false); setTurn(2, false);
+            players[1].targetLabel.innerText = "성공!"; players[1].targetText.innerText = "최고예요 🎉";
+            players[2].targetLabel.innerText = "성공!"; players[2].targetText.innerText = "최고예요 🎉";
+            
+            setTimeout(() => {
+                startTrainTour();
+            }, 500);
         }
     }
 
     function startTrainTour() {
-        isPlaying = false;
         playChooChoo();
         const trainArea = document.getElementById('train-area');
         trainArea.className = "train-tour";
-        
-        // 기차 여행 중에는 기차 칸들이 보이도록 스타일 조정
         trainArea.style.overflow = "visible";
         trainArea.style.display = "flex";
         
